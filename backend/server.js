@@ -13,7 +13,6 @@ const errorHandler = require("./middleware/errorHandler");
 const { isAllowedOrigin } = require("./config/cors");
 const app = express();
 
-// Middleware
 
 
 app.use(helmet());
