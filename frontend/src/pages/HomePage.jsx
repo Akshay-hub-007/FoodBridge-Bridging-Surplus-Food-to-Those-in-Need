@@ -4,6 +4,7 @@ import {
   Store, HeartHandshake, Utensils, Drumstick, CheckCircle, Menu, X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import api from "../services/api";
 
 /* Routes: swap these hrefs for <Link to="..."> if you use react-router. */
 const LOGIN = "/login";
@@ -100,6 +101,36 @@ const SAMPLE = [
 export default function HomePage() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  const [stats, setStats] = useState({
+    mealsShared: 0,
+    totalDonors: 0,
+    partnerNGOs: 0,
+    availableDonations: 0,
+  });
+  const [statsLoaded, setStatsLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+
+    api.get("/public/stats")
+      .then(({ data }) => {
+        if (active) {
+          setStats(data.stats);
+          setStatsLoaded(true);
+        }
+      })
+      .catch((error) => {
+        console.error("Unable to load homepage statistics:", error);
+        if (active) {
+          setStatsLoaded(true);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const dashboardUrl = dashboardByRole[user?.role] || "/";
   const loginUrl = user ? dashboardUrl : LOGIN;
   const registerUrl = user ? dashboardUrl : REGISTER;
@@ -166,13 +197,15 @@ export default function HomePage() {
       <section className="relative z-10 mx-auto -mt-12 max-w-6xl px-5 sm:px-8">
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-stone-200 shadow-xl ring-1 ring-stone-200 md:grid-cols-4">
           {[
-            ["12,400+", "meals shared"],
-            ["320", "donors"],
-            ["85", "partner NGOs"],
-            ["5 km", "pickup radius"],
+            [stats.mealsShared.toLocaleString(), "meals shared"],
+            [stats.totalDonors.toLocaleString(), "donors"],
+            [stats.partnerNGOs.toLocaleString(), "partner NGOs"],
+            [stats.availableDonations.toLocaleString(), "available donations"],
           ].map(([n, l]) => (
             <div key={l} className="bg-white px-6 py-6 text-center">
-              <p className="fb-head text-3xl font-extrabold text-[#1F6B4A]">{n}</p>
+              <p className="fb-head text-3xl font-extrabold text-[#1F6B4A]">
+                {statsLoaded ? n : "—"}
+              </p>
               <p className="mt-1 text-sm text-stone-500">{l}</p>
             </div>
           ))}

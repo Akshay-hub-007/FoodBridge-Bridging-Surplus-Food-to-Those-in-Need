@@ -47,6 +47,7 @@ app.use(express.json());
 app.use("/api/admin", require("./routes/adminRoutes"));
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/donations", require("./routes/donationRoutes"));
+app.use("/api/public", require("./routes/publicRoutes"));
 
 // Health check
 app.get("/", (req, res) => {
