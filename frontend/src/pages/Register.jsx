@@ -5,6 +5,7 @@ import {
   Mail,
   Lock,
   Phone,
+  MapPin,
   Eye,
   EyeOff,
   Users,
@@ -22,6 +23,7 @@ export default function Register() {
     email: "",
     password: "",
     phone: "",
+    address: "",
     role: "donor",
   });
 
@@ -121,6 +123,25 @@ export default function Register() {
               value={form.phone}
               onChange={handleChange}
               placeholder="Enter your phone number"
+              className="w-full border border-slate-200 rounded-xl py-3 pl-11 pr-4 outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium mb-2 text-slate-700">
+            Address
+          </label>
+
+          <div className="relative">
+            <MapPin className="absolute left-3 top-3.5 text-slate-400" size={19} />
+
+            <input
+              type="text"
+              name="address"
+              value={form.address}
+              onChange={handleChange}
+              placeholder="Enter your address"
               className="w-full border border-slate-200 rounded-xl py-3 pl-11 pr-4 outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>

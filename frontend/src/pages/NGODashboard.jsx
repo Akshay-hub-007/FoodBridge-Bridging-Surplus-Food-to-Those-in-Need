@@ -122,13 +122,8 @@ export default function NGODashboard() {
     try {
       const { data } = await api.get("/donations/claims/history");
       setClaims(getList(data, "claims", "donations", "history"));
-    } catch {
-      try {
-        const { data } = await api.get("/claims/history");
-        setClaims(getList(data, "claims", "donations", "history"));
-      } catch (secondError) {
-        console.error("Unable to load claim history", secondError);
-      }
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to load claim history.");
     }
   }, []);
 
@@ -155,7 +150,8 @@ export default function NGODashboard() {
       async ({ coords }) => {
         const current = { latitude: coords.latitude, longitude: coords.longitude };
         try {
-          await api.patch("/auth/location", current);
+          const resolvedAddress = await reverseGeocode(current.latitude, current.longitude).catch(() => "");
+          await api.patch("/auth/location", { ...current, address: resolvedAddress });
           setPosition(current);
           await fetchDonations(current.latitude, current.longitude);
           await fetchClaims();

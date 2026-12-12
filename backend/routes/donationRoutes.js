@@ -32,13 +32,6 @@ router.post(
   validateDonation,
   createDonation
 );
-// Only donors can manage their donations
-router.post(
-  "/",
-  authorize("donor"),
-  upload.single("image"),
-  createDonation
-);
 
 router.get(
   "/my",

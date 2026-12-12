@@ -20,7 +20,7 @@ const generateToken = (user) => {
 // REGISTER
 exports.register = async (req, res) => {
   try {
-    const { name, email, password, role, phone } = req.body;
+    const { name, email, password, role, phone, address } = req.body;
     // Check required fields
     if (!name || !email || !password) {
       return res.status(400).json({
@@ -67,7 +67,8 @@ exports.register = async (req, res) => {
       email,
       password: hashedPassword,
       role: userRole,
-      phone
+      phone,
+      address: typeof address === "string" ? address.trim() : ""
     });
 
     // Generate token
@@ -82,7 +83,8 @@ exports.register = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
-        verified: user.verified
+        verified: user.verified,
+        address: user.address
       }
     });
 
@@ -146,7 +148,8 @@ exports.login = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
-        verified: user.verified
+        verified: user.verified,
+        address: user.address
       }
     });
 
@@ -163,7 +166,7 @@ exports.login = async (req, res) => {
 
 exports.updateLocation = async (req, res) => {
   try {
-    const { longitude, latitude } = req.body;
+    const { longitude, latitude, address } = req.body;
 
     const lng = Number(longitude);
     const lat = Number(latitude);
@@ -182,14 +185,20 @@ exports.updateLocation = async (req, res) => {
       });
     }
 
+    const updates = {
+      location: {
+        type: "Point",
+        coordinates: [lng, lat]
+      }
+    };
+
+    if (typeof address === "string") {
+      updates.address = address.trim();
+    }
+
     const user = await User.findByIdAndUpdate(
       req.user.id,
-      {
-        location: {
-          type: "Point",
-          coordinates: [lng, lat]
-        }
-      },
+      updates,
       {
         new: true,
         runValidators: true
@@ -206,7 +215,8 @@ exports.updateLocation = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Location updated successfully",
-      location: user.location
+      location: user.location,
+      address: user.address
     });
 
   } catch (error) {

@@ -2,18 +2,14 @@
 const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
 const User = require("./model/User");
+const { clientUrl } = require("./config/cors");
 
 let io;
-const allowedOrigins = [
-  process.env.CLIENT_URL,
-  "http://localhost:5173",
-  "http://localhost:5174"
-].filter(Boolean);
 
 const initializeSocket = (server) => {
   io = new Server(server, {
     cors: {
-      origin: allowedOrigins,
+      origin: clientUrl,
       methods: ["GET", "POST"]
     }
   });

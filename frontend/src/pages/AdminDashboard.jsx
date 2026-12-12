@@ -23,6 +23,7 @@ export default function AdminDashboard() {
   const [pendingNGOs, setPendingNGOs] = useState([]);
   const [topDonors, setTopDonors] = useState([]);
   const [allUsers, setAllUsers] = useState([]);
+  const [allDonations, setAllDonations] = useState([]);
 
   const [loading, setLoading] = useState(true);
   const [actionId, setActionId] = useState(null);
@@ -42,6 +43,7 @@ export default function AdminDashboard() {
         api.get("/admin/ngos/pending"),
         api.get("/admin/top-donors"),
         api.get("/admin/users"),
+        api.get("/admin/donations"),
       ]);
 
       setStats(results[0].data.stats || results[0].data);
@@ -52,6 +54,7 @@ export default function AdminDashboard() {
         results[2].data.topDonors || results[2].data.donors || []
       );
       setAllUsers(results[3].data.users || []);
+      setAllDonations(results[4].data.donations || []);
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -412,6 +415,44 @@ export default function AdminDashboard() {
                           <td className="p-3">
                             {donor.totalQuantity ?? donor.mealsShared ?? 0}
                           </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            {/* Donations */}
+            <section className="bg-white border rounded-2xl p-6">
+              <h3 className="text-xl font-bold text-slate-800 mb-5">
+                All Donations
+              </h3>
+
+              {allDonations.length === 0 ? (
+                <p className="text-slate-500 text-sm">No donations have been posted yet.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm text-left">
+                    <thead className="bg-slate-50 text-slate-600">
+                      <tr>
+                        <th className="p-3">Donation</th>
+                        <th className="p-3">Donor</th>
+                        <th className="p-3">NGO</th>
+                        <th className="p-3">Quantity</th>
+                        <th className="p-3">Status</th>
+                        <th className="p-3">Created</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {allDonations.map((donation) => (
+                        <tr key={donation._id} className="border-t">
+                          <td className="p-3 font-medium">{donation.title}</td>
+                          <td className="p-3">{donation.donor?.name || "—"}</td>
+                          <td className="p-3">{donation.claimedBy?.name || "—"}</td>
+                          <td className="p-3">{donation.quantity} meals</td>
+                          <td className="p-3">{donation.status}</td>
+                          <td className="p-3">{new Date(donation.createdAt).toLocaleDateString()}</td>
                         </tr>
                       ))}
                     </tbody>

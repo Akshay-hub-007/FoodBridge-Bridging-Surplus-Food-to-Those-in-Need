@@ -87,6 +87,11 @@ const donationSchema = new mongoose.Schema(
             default: null
         },
 
+        address: {
+            type: String,
+            default: ""
+        },
+
         location: {
             type: {
                 type: String,

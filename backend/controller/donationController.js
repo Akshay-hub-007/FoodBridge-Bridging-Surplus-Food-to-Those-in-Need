@@ -19,7 +19,8 @@ exports.createDonation = async (req, res) => {
             foodType,
             expiresAt,
             longitude,
-            latitude
+            latitude,
+            address
         } = req.body;
 
         // Validate required fields
@@ -91,6 +92,7 @@ exports.createDonation = async (req, res) => {
             image: uploadedImage.url,
             imagePublicId: uploadedImage.publicId,
             expiresAt: expiry,
+            address: typeof address === "string" ? address.trim() : "",
             location: {
                 type: "Point",
                 coordinates: [lng, lat]

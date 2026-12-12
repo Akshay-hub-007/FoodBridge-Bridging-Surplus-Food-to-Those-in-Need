@@ -63,6 +63,8 @@ export default function DonorDashboard() {
 
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({});
+  const [selectedDonation, setSelectedDonation] = useState(null);
+  const [detailsLoadingId, setDetailsLoadingId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
   const [error, setError] = useState("");
@@ -231,6 +233,36 @@ export default function DonorDashboard() {
       setSuccess("Donation deleted.");
     } catch (err) {
       setError(err.response?.data?.message || "Unable to delete the donation.");
+    }
+  };
+
+  const cancelDonation = async (id) => {
+    if (!window.confirm("Cancel this donation? It will no longer be available to NGOs.")) return;
+
+    setError("");
+    setSuccess("");
+    setLoading(true);
+    try {
+      await api.patch(`/donations/${id}/cancel`);
+      setSuccess("Donation cancelled.");
+      await fetchDonations();
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to cancel the donation.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const viewDonationDetails = async (id) => {
+    setError("");
+    setDetailsLoadingId(id);
+    try {
+      const { data } = await api.get(`/donations/${id}`);
+      setSelectedDonation(data.donation || data);
+    } catch (err) {
+      setError(err.response?.data?.message || "Unable to load donation details.");
+    } finally {
+      setDetailsLoadingId(null);
     }
   };
 
@@ -504,6 +536,22 @@ export default function DonorDashboard() {
                               <button onClick={() => deleteDonation(d._id)} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-red-50 py-2 text-sm font-medium text-red-700 hover:bg-red-100"><Trash2 size={15} />Delete</button>
                             </div>
                           )}
+                          {["Available", "Claim Requested"].includes(d.status) && (
+                            <button
+                              onClick={() => cancelDonation(d._id)}
+                              disabled={loading}
+                              className="mt-2 w-full rounded-lg border border-red-200 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
+                            >
+                              Cancel donation
+                            </button>
+                          )}
+                          <button
+                            onClick={() => viewDonationDetails(d._id)}
+                            disabled={detailsLoadingId === d._id}
+                            className="mt-2 w-full rounded-lg border border-stone-200 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 disabled:opacity-60"
+                          >
+                            {detailsLoadingId === d._id ? "Loading details…" : "View details"}
+                          </button>
                         </>
                       )}
                     </div>
@@ -514,6 +562,31 @@ export default function DonorDashboard() {
           </section>
         </div>
       </main>
+
+      {selectedDonation && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="donation-details-title">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Donation details</p>
+                <h2 id="donation-details-title" className="mt-1 text-xl font-bold">{selectedDonation.title}</h2>
+              </div>
+              <button onClick={() => setSelectedDonation(null)} aria-label="Close donation details" className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700">
+                <X size={20} />
+              </button>
+            </div>
+            {selectedDonation.image && <img src={selectedDonation.image} alt={selectedDonation.title} className="mt-4 h-52 w-full rounded-xl object-cover" />}
+            <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">
+              <div><dt className="text-stone-500">Status</dt><dd className="mt-1 font-semibold">{selectedDonation.status}</dd></div>
+              <div><dt className="text-stone-500">Quantity</dt><dd className="mt-1 font-semibold">{selectedDonation.quantity} meals</dd></div>
+              <div><dt className="text-stone-500">Food type</dt><dd className="mt-1 font-semibold">{selectedDonation.foodType === "veg" ? "Vegetarian" : "Non-vegetarian"}</dd></div>
+              <div><dt className="text-stone-500">Pickup by</dt><dd className="mt-1 font-semibold">{new Date(selectedDonation.expiresAt).toLocaleString()}</dd></div>
+            </dl>
+            <p className="mt-5 text-sm text-stone-600">{selectedDonation.description || "No description provided."}</p>
+            {selectedDonation.address && <p className="mt-3 flex items-start gap-2 text-sm text-stone-600"><MapPin size={16} className="mt-0.5 shrink-0 text-emerald-700" />{selectedDonation.address}</p>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

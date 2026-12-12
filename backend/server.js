@@ -5,17 +5,13 @@ const express = require("express");
 const cors = require("cors");
 const http = require("http");
 const helmet = require("helmet");
-const rateLimit = require("express-rate-limit");
+const { rateLimit } = require("express-rate-limit");
 const connectDB = require("./config/db");
 const { initializeSocket } = require("./socket");
 const startExpiryJob = require("./jobs/expiryJob");
 const errorHandler = require("./middleware/errorHandler");
+const { isAllowedOrigin } = require("./config/cors");
 const app = express();
-const allowedOrigins = [
-  process.env.CLIENT_URL,
-  "http://localhost:5173",
-  "http://localhost:5174"
-].filter(Boolean);
 
 // Middleware
 
@@ -34,11 +30,10 @@ const authLimiter = rateLimit({
     message: "Too many attempts. Please try again later."
   }
 });
-console.log(process.env.CLIENT_URL)
 
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (isAllowedOrigin(origin)) {
       callback(null, true);
       return;
     }
